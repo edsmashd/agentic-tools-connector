@@ -59,7 +59,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
             "write", "writing", "script", "scriptwriting", "voice", "brand",
             "social", "seo", "aeo", "geo", "distribution", "marketing",
             "proposal", "sow", "client", "kdp", "epub", "kindle", "book",
-            "manuscript", "skool", "reply", "tweet", "x/twitter", "cold email",
+            "manuscript", "reply", "tweet", "x/twitter", "cold email",
         ),
     ),
     (
