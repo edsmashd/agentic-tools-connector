@@ -1,0 +1,23 @@
+{
+  "name": "agentic-tools-connector",
+  "version": "1.0.0",
+  "description": "Dual-harness plugin bundling External Tools Manager (Two-Zone vault, 13 billing adapters, 36+ local PC/Mac probes, directories, sign-ins), Turn-0 SESSION_MAP.md SessionStart hook, and Consolidate Skillz (skill/repo pruning & blinded ablation).",
+  "author": {
+    "name": "Edward Ashdown",
+    "url": "https://github.com/edsmashd"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/edsmashd/agentic-tools-connector",
+  "homepage": "https://github.com/edsmashd/agentic-tools-connector",
+  "keywords": [
+    "agent-tools",
+    "external-tools-manager",
+    "consolidate-skillz",
+    "session-map",
+    "api-vault",
+    "wallet-management",
+    "skill-router",
+    "antigravity",
+    "claude-code"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Agentic Tools Connector: injects compact Tier-0 SESSION_MAP.md at SessionStart (zero secrets)",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/scripts/session_start_hook.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
