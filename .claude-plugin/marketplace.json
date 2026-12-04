@@ -1,0 +1,19 @@
+{
+  "name": "agentic-tools-connector-marketplace",
+  "owner": {
+    "name": "edsmashd",
+    "url": "https://github.com/edsmashd/agentic-tools-connector"
+  },
+  "metadata": {
+    "description": "Official marketplace manifest for Agentic Tools Connector (edsmashd/agentic-tools-connector)."
+  },
+  "plugins": [
+    {
+      "name": "agentic-tools-connector",
+      "source": "./",
+      "description": "Dual-harness plugin bundling External Tools Manager, Turn-0 SESSION_MAP.md SessionStart hook, and Consolidate Skillz.",
+      "version": "1.0.0",
+      "repository": "https://github.com/edsmashd/agentic-tools-connector"
+    }
+  ]
+}

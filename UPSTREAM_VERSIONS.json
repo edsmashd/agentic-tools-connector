@@ -1,0 +1,13 @@
+{
+  "synced_at": "2026-12-04T15:04:00Z",
+  "upstream": {
+    "external-tools-manager": {
+      "repo": "https://github.com/edsmashd/external-tools-manager",
+      "commit": "bae433f"
+    },
+    "consolidate-skillz": {
+      "repo": "https://github.com/edsmashd/consolidate-skillz",
+      "commit": "1828c2b"
+    }
+  }
+}
