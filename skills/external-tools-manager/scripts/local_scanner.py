@@ -9,6 +9,11 @@ Privacy & Safety:
 - Read-only inspection only.
 - NEVER reads secret values from mcp_config.json or environment variables.
 - NEVER reads ComfyUI prompts, workflows, input/output folders, or images.
+
+Install paths below are vendor defaults and PATH lookups. Machine-specific
+locations belong in `custom_probes` (or on PATH), not in this catalog.
+Unreal Engine libraries are also checked on each existing Windows drive under
+`Epic Games`, which is the launcher's usual folder name.
 """
 
 from __future__ import annotations
@@ -34,8 +39,6 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "binaries": ["blender"],
         "win_paths": [
             r"C:\Program Files\Blender Foundation\Blender*\blender.exe",
-
-
         ],
         "mac_apps": ["/Applications/Blender.app/Contents/MacOS/Blender"],
         "version_args": ["--version"],
@@ -52,8 +55,6 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "binaries": ["UnrealEditor-Cmd", "UnrealEditor"],
         "win_paths": [
             r"C:\Program Files\Epic Games\UE_*\Engine\Binaries\Win64\UnrealEditor-Cmd.exe",
-
-
         ],
         "mac_apps": ["/Users/Shared/Epic Games/UE_*/Engine/Binaries/Mac/UnrealEditor.app"],
         "version_args": [],
@@ -159,7 +160,6 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "access_interfaces": ["gui", "local_http"],
         "known_skills": ["obs"],
         "default_good_for": "60fps lossless local screen capture and camera recording.",
-
         "default_tags": ["screen-record", "capture", "video", "free", "local"],
     },
     {
@@ -417,7 +417,6 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "access_interfaces": ["cli", "node_sdk", "python_sdk"],
         "known_skills": ["playwright"],
         "default_good_for": "Headless/headed browser automation, screenshots, and 60fps web capture.",
-
         "default_tags": ["browser", "automation", "capture", "free", "local"],
     },
     {
@@ -673,6 +672,20 @@ def _expand_path_pattern(pattern: str) -> str:
     return os.path.expandvars(os.path.expanduser(pattern))
 
 
+def _unreal_drive_globs() -> list[str]:
+    """Epic's launcher uses `<drive>:\\Epic Games\\UE_*` on whichever drive the user picked."""
+    globs: list[str] = []
+    for letter in "CDEFGHIJKLMNOPQRSTUVWXYZ":
+        root = f"{letter}:\\"
+        try:
+            exists = os.path.exists(root)
+        except OSError:
+            continue
+        if exists:
+            globs.append(rf"{letter}:\Epic Games\UE_*\Engine\Binaries\Win64\UnrealEditor-Cmd.exe")
+    return globs
+
+
 def _resolve_tool_path(
     probe: dict[str, Any],
     os_norm: str,
@@ -684,7 +697,9 @@ def _resolve_tool_path(
         found = which_fn(b)
         if found:
             return found
-    candidates = probe.get("win_paths", []) if os_norm == "windows" else probe.get("mac_apps", [])
+    candidates = list(probe.get("win_paths", []) if os_norm == "windows" else probe.get("mac_apps", []))
+    if os_norm == "windows" and probe.get("id") == "unreal-engine":
+        candidates.extend(_unreal_drive_globs())
     for raw_pat in candidates:
         pat = _expand_path_pattern(raw_pat)
         if any(ch in pat for ch in "*?[]"):

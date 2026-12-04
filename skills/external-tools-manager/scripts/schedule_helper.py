@@ -237,7 +237,6 @@ def cmd_render_watchdog(args: argparse.Namespace) -> int:
 
     cron_line = f"0 */{args.interval_hours} * * * \"{py_exe}\" \"{ctl_path}\" check --all --quiet >> \"{log_path}\" 2>&1"
 
-
     print(
         json.dumps(
             {
@@ -245,7 +244,6 @@ def cmd_render_watchdog(args: argparse.Namespace) -> int:
                 "vbs_shim": str(vbs_path),
                 "register_ps1": str(ps1_path),
                 "posix_cron": cron_line,
-
                 "note": "Watchdog files generated only (not registered in Task Scheduler). Use posix_cron with the OS scheduler.",
             },
             indent=2,
