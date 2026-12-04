@@ -501,7 +501,7 @@ def adapter_http_json(
     http_opener: Callable[..., Any] | None = None,
     home_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Declarative generic REST adapter for Monid, LiteLLM, Portkey, or custom APIs."""
+    """Declarative generic REST adapter for LiteLLM, Portkey, or any custom HTTP API."""
     currency = check_config.get("currency") or entity.get("currency") or "USD"
     res = _base_result("http_json", currency=currency)
     url = check_config.get("url")
@@ -676,7 +676,7 @@ def adapter_local_ledger(
     http_opener: Callable[..., Any] | None = None,
     home_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Aggregate local JSONL spend records (e.g., tmb-spend-guard or custom meter)."""
+    """Aggregate local JSONL spend records (for example spend.jsonl or another local meter)."""
     res = _base_result("local_ledger", currency=entity.get("currency") or "USD")
     ledger_path_str = check_config.get("path")
     if not ledger_path_str:

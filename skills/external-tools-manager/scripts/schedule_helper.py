@@ -6,7 +6,7 @@ Supports:
    Weekly Spend, Attribution & Local Capability Audit. Never enables sidecars or
    touches `user_config.json`, and never emits wildcard permissions.
 2. Zero-token OS watchdog (`render-watchdog`): Windows hidden `wscript.exe` VBS
-   shim + Task Scheduler registration script, plus macOS/Linux/Hermes cron text.
+   shim + Task Scheduler registration script, plus a macOS/Linux cron line.
 """
 
 from __future__ import annotations
@@ -236,7 +236,6 @@ def cmd_render_watchdog(args: argparse.Namespace) -> int:
     _write_text(ps1_path, ps1_body)
 
     cron_line = f"0 */{args.interval_hours} * * * \"{py_exe}\" \"{ctl_path}\" check --all --quiet >> \"{log_path}\" 2>&1"
-    hermes_cmd = f'hermes cron add "0 */{args.interval_hours} * * *" --script --no-agent "{py_exe} {ctl_path} check --all --quiet"'
 
     print(
         json.dumps(
@@ -245,8 +244,7 @@ def cmd_render_watchdog(args: argparse.Namespace) -> int:
                 "vbs_shim": str(vbs_path),
                 "register_ps1": str(ps1_path),
                 "posix_cron": cron_line,
-                "hermes_cron": hermes_cmd,
-                "note": "Watchdog files generated only (not registered in Task Scheduler).",
+                "note": "Watchdog files generated only (not registered in Task Scheduler). Use posix_cron with the OS scheduler.",
             },
             indent=2,
         )
@@ -259,7 +257,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     sp_sc = sub.add_parser("render-sidecars", help="Write Antigravity daily & weekly sidecar.json files")
-    sp_sc.add_argument("--tz", default=None, help="IANA timezone (e.g. Asia/Jakarta)")
+    sp_sc.add_argument("--tz", default=None, help="IANA timezone (e.g. UTC). Omit to detect the host zone, falling back to UTC.")
     sp_sc.add_argument("--daily-hour", type=int, default=8)
     sp_sc.add_argument("--daily-minute", type=int, default=30)
     sp_sc.add_argument("--weekly-day", type=int, default=1)
