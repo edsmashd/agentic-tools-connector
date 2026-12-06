@@ -10,10 +10,10 @@ Privacy & Safety:
 - NEVER reads secret values from mcp_config.json or environment variables.
 - NEVER reads ComfyUI prompts, workflows, input/output folders, or images.
 
-Install paths below are vendor defaults and PATH lookups. Machine-specific
-locations belong in `custom_probes` (or on PATH), not in this catalog.
-Unreal Engine libraries are also checked on each existing Windows drive under
-`Epic Games`, which is the launcher's usual folder name.
+Machine-specific install locations are not hardcoded. Set
+`EXTERNAL_TOOLS_EXTRA_GLOBS` to a path-separator-separated list of extra
+globs (`;` on Windows, `:` on POSIX). A pattern is used only when its
+filename or a path segment matches that tool's id or binary name.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": [],
         "cost_tier": "free_local",
         "access_interfaces": ["cli", "python_sdk", "local_http"],
-        "known_skills": ["unreal-engine"],
+        "known_skills": ["unreal"],
         "default_good_for": "Real-time 3D worlds, Lumen/Path Tracing cinematics, Gaussian splats, and Python-scripted headless rendering.",
         "default_tags": ["3d", "ue5", "unreal", "realtime", "lumen", "free", "local"],
     },
@@ -88,7 +88,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["-version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["ffmpeg"],
+        "known_skills": ["ffprobe"],
         "default_good_for": "Inspecting media duration, FPS, codecs, bitrates, and stream metadata.",
         "default_tags": ["video", "audio", "metadata", "free", "local"],
     },
@@ -274,7 +274,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--query-gpu=name,memory.total", "--format=csv,noheader"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": [],
+        "known_skills": ["nvidia-smi"],
         "default_good_for": "CUDA VRAM probing and GPU lease monitoring before heavy local renders or inference.",
         "default_tags": ["gpu", "cuda", "hardware", "free", "local"],
     },
@@ -303,7 +303,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["remotion"],
+        "known_skills": ["node"],
         "default_good_for": "Running JS/TS tools, Remotion motion graphics, Playwright, and MCP stdio servers.",
         "default_tags": ["runtime", "node", "mcp", "free", "local"],
     },
@@ -458,7 +458,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "cost_tier": "freemium",
         "access_interfaces": ["cli", "gui"],
         "known_skills": [],
-        "default_good_for": "Private mesh VPN access between workstation, Mac, and remote servers.",
+        "default_good_for": "Mesh VPN client for reaching other machines on a private network.",
         "default_tags": ["network", "vpn", "ssh", "local"],
     },
     {
@@ -672,18 +672,45 @@ def _expand_path_pattern(pattern: str) -> str:
     return os.path.expandvars(os.path.expanduser(pattern))
 
 
-def _unreal_drive_globs() -> list[str]:
-    """Epic's launcher uses `<drive>:\\Epic Games\\UE_*` on whichever drive the user picked."""
-    globs: list[str] = []
-    for letter in "CDEFGHIJKLMNOPQRSTUVWXYZ":
-        root = f"{letter}:\\"
-        try:
-            exists = os.path.exists(root)
-        except OSError:
+def _segment_matches(segment: str, needle: str) -> bool:
+    if not needle:
+        return False
+    return (
+        segment == needle
+        or segment.startswith(needle + " ")
+        or segment.startswith(needle + "-")
+        or segment.startswith(needle + ".")
+    )
+
+
+def _extra_search_patterns(probe: dict[str, Any]) -> list[str]:
+    """Return extra globs from EXTERNAL_TOOLS_EXTRA_GLOBS that belong to this tool.
+
+    The variable is a path-separator-separated list (``;`` on Windows, ``:`` on
+    POSIX). A pattern is included only when its filename or a path segment
+    matches the tool id or a binary name.
+    """
+    raw = os.environ.get("EXTERNAL_TOOLS_EXTRA_GLOBS", "")
+    if not raw.strip():
+        return []
+    needles = {str(probe.get("id") or "").lower()}
+    needles.update(str(b).lower() for b in (probe.get("binaries") or []))
+    needles.discard("")
+    matched: list[str] = []
+    for pat in raw.split(os.pathsep):
+        pat = pat.strip().strip('"')
+        if not pat:
             continue
-        if exists:
-            globs.append(rf"{letter}:\Epic Games\UE_*\Engine\Binaries\Win64\UnrealEditor-Cmd.exe")
-    return globs
+        folded = pat.lower().replace("\\", "/")
+        base = folded.replace("*", "").replace("?", "")
+        name = Path(base).name
+        stem = Path(base).stem
+        segments = [seg for seg in folded.split("/") if seg]
+        if stem in needles or name in needles or any(
+            _segment_matches(seg, needle) for needle in needles for seg in segments
+        ):
+            matched.append(pat)
+    return matched
 
 
 def _resolve_tool_path(
@@ -698,8 +725,7 @@ def _resolve_tool_path(
         if found:
             return found
     candidates = list(probe.get("win_paths", []) if os_norm == "windows" else probe.get("mac_apps", []))
-    if os_norm == "windows" and probe.get("id") == "unreal-engine":
-        candidates.extend(_unreal_drive_globs())
+    candidates.extend(_extra_search_patterns(probe))
     for raw_pat in candidates:
         pat = _expand_path_pattern(raw_pat)
         if any(ch in pat for ch in "*?[]"):

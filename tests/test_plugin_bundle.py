@@ -50,6 +50,14 @@ class AgenticToolsConnectorBundleTests(unittest.TestCase):
             self.assertFalse((sdir / ".git").exists(), f"Nested .git in {sname}")
             self.assertFalse((sdir / ".claude-plugin").exists(), f"Nested .claude-plugin in {sname}")
 
+        # 6. Always-on Skill Disclosure rule exists and stays lean (< 1500 bytes)
+        rule_path = PLUGIN_ROOT / "rules" / "AGENTS.md"
+        self.assertTrue(rule_path.is_file(), "Missing rules/AGENTS.md")
+        rule_text = rule_path.read_text(encoding="utf-8")
+        self.assertLessEqual(len(rule_text.encode("utf-8")), 1500)
+        self.assertIn("Skill Check", rule_text)
+        self.assertIn("Avoided", rule_text)
+
     def test_dual_harness_session_start_hooks_execute_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

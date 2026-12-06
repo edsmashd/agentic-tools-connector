@@ -173,7 +173,7 @@ class SkillIndexAndHookTests(unittest.TestCase):
                     "executable_path": "/usr/bin/ffmpeg",
                     "cost_tier": "free_local",
                     "access_interfaces": ["cli"],
-                    "linked_skill": "video-edit",
+                    "linked_skill": "example-video-skill",
                     "good_for": "Local audio/video transcoding.",
                     "best_for_tags": ["video", "ffmpeg"],
                     "sub_catalog": [],
@@ -193,7 +193,7 @@ class SkillIndexAndHookTests(unittest.TestCase):
             "--kind", "disambiguation",
             "--id", "cut-vs-edit",
             "--when", "trimming talking head silence",
-            "--prefer", "video-edit",
+            "--prefer", "example-video-skill",
             "--avoid", "manual-ffmpeg",
             "--note", "Waveform edge cuts first",
         )
@@ -203,14 +203,14 @@ class SkillIndexAndHookTests(unittest.TestCase):
             "--kind", "combo",
             "--id", "x-post",
             "--when", "publishing to X",
-            "--sequence", "draft,publish",
+            "--sequence", "example-draft,example-publish",
         )
         self.assertEqual(rc, 0, err)
 
         session_map = (self.home / "SESSION_MAP.md").read_text(encoding="utf-8")
         self.assertIn("Unified Capability & Skill Session Map", session_map)
-        self.assertIn("video-edit", session_map)
-        self.assertIn("draft -> publish", session_map)
+        self.assertIn("example-video-skill", session_map)
+        self.assertIn("example-draft -> example-publish", session_map)
         self.assertIn("ffmpeg", session_map)
 
         # Enforce hard byte-cap even with 80 synthetic skills
@@ -451,6 +451,14 @@ class SkillIndexAndHookTests(unittest.TestCase):
         self.assertGreaterEqual(len(data["overlaps"]), 1)
         self.assertEqual(data["recommended_handoff"]["skill"], "consolidate-skillz")
         self.assertEqual(data["recommended_handoff"]["repo"], "https://github.com/edsmashd/consolidate-skillz")
+
+    # 8. default SESSION_MAP.md pins the Skill Check disclosure principle
+    def test_default_session_map_includes_skill_check_principle(self) -> None:
+        rc, _, err = self._run_cli("init")
+        self.assertEqual(rc, 0, err)
+        session_map = (self.home / "SESSION_MAP.md").read_text(encoding="utf-8")
+        self.assertIn("Skill Check (Job/Phase Start)", session_map)
+        self.assertIn("avoided", session_map.lower())
 
 
 if __name__ == "__main__":

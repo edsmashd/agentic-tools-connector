@@ -29,7 +29,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         (
             "video", "film", "documentary", "youtube", "edit", "editing", "voiceover",
             "vo", "audio", "sound", "soundtrack", "sfx", "foley", "music", "lyric",
-            "motion", "remotion", "vfx", "cuts", "studio", "relight",
+            "motion", "remotion", "vfx", "cuts", "relight",
             "cinema", "cinematic", "cinematography", "transcript", "faceless",
             "lufs", "waveform", "assembly", "optical flow",
         ),

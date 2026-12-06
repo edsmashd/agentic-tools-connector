@@ -1,6 +1,6 @@
 """Machine-readable, RAG-ready, and human-scannable tool & capability indexing.
 
-Generates three artifacts in API_WALLET_HOME:
+Generates three artifacts in ``$EXTERNAL_TOOLS_HOME``:
 - TOOL_INDEX.json: normalized capability catalog across local tools, MCP servers,
   APIs/aggregators, and wallets with cost/interface facets.
 - RAG_CHUNKS.jsonl: self-contained chunk documents (1 per tool + 1 per aggregator
@@ -931,6 +931,7 @@ def render_session_map_md(
             principles = [
                 "Prefer zero-cost local tools/runtimes when quality fits before spending paid API credits.",
                 "Never store raw keys in repos; use `external-tools-manager` (`vault-exec`, `registry.json`, `TOOL_INDEX.json`).",
+                "**Skill Check (Job/Phase Start):** Briefly state which skills you are **using**, which relevant ones you **avoided** (and why), and if unsure about any borderline skills, list them and ask the user whether to include them or others.",
             ]
         for p in principles[:6]:
             lines.append(f"- {p}")

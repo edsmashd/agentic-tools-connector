@@ -1,7 +1,7 @@
 {
   "name": "agentic-tools-connector",
   "displayName": "Agentic Tools Connector",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dual-harness plugin bundling External Tools Manager (Two-Zone vault, 13 billing adapters, 36+ local PC/Mac probes, directories, sign-ins), Turn-0 SESSION_MAP.md SessionStart hook, and Consolidate Skillz (skill/repo pruning & blinded ablation).",
   "author": {
     "name": "edsmashd",
