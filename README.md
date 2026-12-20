@@ -1,12 +1,12 @@
 # Agentic Tools Connector
 
-**One unified, dual-harness MIT plugin** that installs once into **Antigravity**, **Claude Code**, **Codex**, or **Cursor** and gives your agents three connected capabilities without prompt bloat or manual setup:
+**One unified, dual-harness plugin** licensed under the MIT + NO CLAUDE License (MITNC-1.0) that installs once into **Antigravity**, **Claude Code**, **Codex**, or **Cursor** and gives your agents three connected capabilities without prompt bloat or manual setup:
 
 1. **[External Tools Manager](https://github.com/edsmashd/external-tools-manager)** (`skills/external-tools-manager`): Two-Zone machine-local vault (`vault/secrets.env` strictly outside all Git repos), 36+ local PC/Mac software probes (Blender, UE5, FFmpeg, OBS, Ollama, LM Studio, ComfyUI, Docker, `gh`, Pandoc), MCP/directory/sign-in registry, 13 read-only billing adapters, 7-day burn rate & runway tracking, and spend attribution.
 2. **Native `SessionStart` Memory Hook** (`hooks.json` + `hooks/hooks.json` + `scripts/session_start_hook.py`): Checks file timestamps in under 20ms, dynamically overlays workspace `.agents/skills/` in memory, enforces a strict pre-injection secret scan, and pins a compact ~3.8 KB `SESSION_MAP.md` into Turn 0 of every new chat.
 3. **[Consolidate Skillz](https://github.com/edsmashd/consolidate-skillz)** (`skills/consolidate-skillz`): 7-step compiler, Poteto-style `AGENTS.md` / `CLAUDE.md` repo-context auditor, cross-model tuner (Claude, Gemini, Codex), deterministic linter, and blinded 3-condition ablation harness for refactoring bloated or overlapping skills.
 
-**Zero third-party Python dependencies. Pure Python 3.8+ standard library. Cross-platform (Windows, macOS, Linux). MIT licensed.**
+**Zero third-party Python dependencies. Pure Python 3.8+ standard library. Cross-platform (Windows, macOS, Linux). Licensed under the MIT + NO CLAUDE License (MITNC-1.0) — see [LICENSE](./LICENSE).**
 
 ---
 
@@ -79,7 +79,7 @@ agentic-tools-connector/
 │   └── test_plugin_bundle.py          # Manifest, hook execution & schema verification
 ├── UPSTREAM_VERSIONS.json             # Pinned upstream commit SHAs
 ├── INSTALL_PROMPT.md                  # Copy-paste agentic setup prompt
-└── LICENSE                            # MIT
+└── LICENSE                            # MITNC-1.0
 ```
 
 ---
@@ -100,4 +100,4 @@ python skills/consolidate-skillz/tests/test_tools.py
 
 ## License
 
-MIT -- see [LICENSE](./LICENSE).
+Licensed under the MIT + NO CLAUDE License (MITNC-1.0) — see [LICENSE](./LICENSE).
